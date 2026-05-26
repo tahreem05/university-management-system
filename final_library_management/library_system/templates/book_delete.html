@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Delete Book{% endblock %}{% block content %}
+<div class="anim" style="max-width:520px;">
+  <div class="flex items-center gap-12" style="margin-bottom:26px;"><a href="/books" class="btn btn-outline btn-sm">← Back</a><h2 class="section-title" style="font-size:1.7rem;">🗑 Delete Book</h2></div>
+  <div class="card" style="margin-bottom:18px;"><div class="card-body">
+    <div class="flex items-center gap-16" style="margin-bottom:14px;"><span style="font-size:2.5rem;">📖</span>
+    <div><div style="font-family:'DM Serif Display',serif;font-size:1.2rem;">{{ book.title }}</div><div class="text-muted">by {{ book.author }}</div></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;font-size:13px;">
+      <div><span class="text-muted">Copies</span><br><strong>{{ book.quantity }}</strong></div>
+      <div><span class="text-muted">Available</span><br><strong>{{ book.available }}</strong></div>
+      <div><span class="text-muted">ISBN</span><br><strong>{{ book.isbn or '—' }}</strong></div>
+    </div>
+  </div></div>
+  <div class="confirm-box"><div style="font-size:1.05rem;font-weight:700;color:var(--coral);margin-bottom:8px;">⚠️ Delete this book permanently?</div>
+  <p style="font-size:13.5px;color:var(--muted);line-height:1.7;">Removes <strong>"{{ book.title }}"</strong> from the system. Cannot be undone.</p></div>
+  <div class="flex gap-12"><form method="POST"><button type="submit" class="btn btn-danger-solid">Yes, Delete</button></form><a href="/books" class="btn btn-outline">Cancel</a></div>
+</div>{% endblock %}

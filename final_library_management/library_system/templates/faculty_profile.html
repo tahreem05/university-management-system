@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}My Profile{% endblock %}{% block content %}
+<div class="anim" style="max-width:700px;">
+  <h2 class="section-title">🪪 {% if session.is_librarian %}Librarian{% else %}Faculty{% endif %} Profile</h2>
+  <p class="section-sub">Your professional information.</p>
+  <div class="card"><div class="card-body">
+    <div style="display:flex;align-items:center;gap:20px;margin-bottom:24px;">
+      <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#8c5e2a,var(--tan));display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff;font-family:'DM Serif Display',serif;">{{ user.name[0] }}</div>
+      <div><div style="font-family:'DM Serif Display',serif;font-size:1.3rem;">{{ user.name }}</div><div class="text-muted">{{ user.email }}</div>
+      <span class="badge {% if session.is_librarian %}badge-green{% else %}badge-blue{% endif %}" style="margin-top:6px;">{{ user.designation }} · {{ user.department or '—' }}</span></div>
+    </div>
+    <div class="divider"></div>
+    <form method="POST" action="/faculty/profile">
+      <div class="form-grid">
+        <div class="field"><label>Full Name</label><input name="name" value="{{ user.name }}"></div>
+        <div class="field"><label>Employee ID</label><input value="{{ user.employee_id }}" disabled style="background:var(--cream);cursor:not-allowed;"></div>
+        <div class="field"><label>Designation</label><input value="{{ user.designation }}" disabled style="background:var(--cream);cursor:not-allowed;"></div>
+        <div class="field"><label>Department</label><input name="department" value="{{ user.department or '' }}"></div>
+        <div class="field"><label>Phone</label><input name="phone" value="{{ user.phone or '' }}"></div>
+        <div class="field"><label>Office</label><input name="office" value="{{ user.office or '' }}"></div>
+        <div class="field"><label>Specialization</label><input name="specialization" value="{{ user.specialization or '' }}"></div>
+      </div>
+      <div class="divider"></div>
+      <button type="submit" class="btn btn-tan">💾 Save Changes</button>
+    </form>
+  </div></div>
+</div>{% endblock %}

@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><title>Faculty Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600" rel="stylesheet">
+<style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}:root{--ink:#1a0a0a;--cream:#fdf6e3;--cream-dark:#f5ead0;--navy:#0f2044;--gold:#c9a84c;--gold-light:#e0c070;--muted:#7a6060;--border:#e0cfc8;--card:#fff;--coral:#c0392b;--green:#226422;}body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px;}h1,h2{font-family:'Playfair Display',serif;}.box{width:100%;max-width:560px;}.card{background:var(--card);border-radius:14px;border:1px solid var(--border);box-shadow:0 2px 24px rgba(26,10,10,.08);overflow:hidden;}.card-header{padding:18px 24px;border-bottom:1px solid var(--cream);font-weight:600;font-size:14px;}.card-body{padding:24px;}.flash{padding:12px 16px;border-radius:8px;font-size:13px;font-weight:500;margin-bottom:18px;}.flash-error{background:rgba(192,57,43,.1);color:var(--coral);}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}.field{margin-bottom:16px;}.field label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;}.field input,.field select{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;color:var(--ink);background:var(--card);outline:none;}.field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(196,149,107,.15);}.field input::placeholder{color:#c0a8a0;}.librarian-note{background:rgba(34,100,34,.08);border:1.5px solid rgba(34,100,34,.2);border-radius:9px;padding:13px 16px;font-size:13px;color:var(--green);margin-bottom:16px;display:none;}.btn{display:flex;align-items:center;justify-content:center;width:100%;padding:11px;border-radius:8px;font-size:14px;font-weight:600;border:none;cursor:pointer;font-family:'Inter',sans-serif;background:var(--gold);color:#fff;margin-top:6px;}a.link-tan{color:#7a4e1a;font-weight:600;text-decoration:none;}a.bk{padding:7px 14px;border-radius:8px;border:1.5px solid var(--border);background:transparent;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);font-family:'Inter',sans-serif;}@media(max-width:600px){.form-grid{grid-template-columns:1fr;}}</style></head><body>
+<div class="box">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;"><a href="/login" class="bk">← Back</a><div><h2 style="font-size:1.7rem;">🎓 Faculty / Librarian Registration</h2><p style="font-size:13px;color:var(--muted);">Select "Librarian" as your designation to get library management access</p></div></div>
+  {% with messages = get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}<div class="flash flash-{{ cat }}">{{ msg }}</div>{% endfor %}{% endwith %}
+  <div class="card"><div class="card-header">👤 Professional Information</div><div class="card-body">
+    <form method="POST" action="/register/faculty">
+      <div class="form-grid">
+        <div class="field"><label>Full Name *</label><input name="name" placeholder="Dr. John Smith" required></div>
+        <div class="field"><label>Employee ID *</label><input name="employee_id" placeholder="FAC-001" required></div>
+      </div>
+      <div class="field"><label>Email *</label><input type="email" name="email" placeholder="you@university.edu" required></div>
+      <div class="form-grid">
+        <div class="field"><label>Department</label><input name="department" placeholder="e.g. Computer Science"></div>
+        <div class="field"><label>Designation *</label>
+          <select name="designation" id="desig-select" onchange="checkLibrarian(this.value)" required>
+            <option value="">— Select designation —</option>
+            {% for d in ["Lecturer","Assistant Professor","Associate Professor","Professor","HOD","Dean","Librarian"] %}
+            <option>{{ d }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="librarian-note" id="lib-note">📚 You will have librarian access — manage books, approve borrow requests, track returns and overdue.</div>
+      <div class="field"><label>Password *</label><input type="password" name="password" placeholder="Create a strong password" required></div>
+      <button type="submit" class="btn">Create Account</button>
+    </form>
+  </div></div>
+  <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:16px;">Already have an account? <a href="/login" class="link-tan">Sign in</a></p>
+</div>
+<script>function checkLibrarian(v){document.getElementById('lib-note').style.display=v==='Librarian'?'block':'none';}</script>
+</body></html>

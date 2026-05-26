@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>{% block title %}Library Management{% endblock %} – Final Library Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      /* ── Navy Blue & Cream palette ── */
+      --navy:#0f2044;
+      --navy-mid:#1a3461;
+      --navy-light:#24487e;
+      --navy-hover:#2d5799;
+      --cream:#fdf6e3;
+      --cream-dark:#f5ead0;
+      --cream-border:#e8d8b0;
+      --gold:#c9a84c;
+      --gold-light:#e0c070;
+      --ink:#0d1b35;
+      --muted:#5a6a85;
+      --white:#ffffff;
+      --red:#c0392b;
+      --red-light:#f8d7d5;
+      --green:#1a6b3a;
+      --green-light:#d4edda;
+      --amber:#8a6010;
+      --amber-light:#fff3cd;
+      --card:#ffffff;
+      --border:#dde5f0;
+      --shadow:0 2px 20px rgba(15,32,68,.10);
+      --shadow-lg:0 6px 32px rgba(15,32,68,.14);
+    }
+    body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;}
+    h1,h2,h3,h4{font-family:'Playfair Display',serif;}
+    .layout{display:flex;min-height:100vh;}
+
+    /* ── Sidebar ── */
+    .sidebar{width:248px;flex-shrink:0;background:var(--navy);padding:24px 14px;display:flex;flex-direction:column;}
+    .main{flex:1;padding:36px 44px;overflow-y:auto;background:var(--cream);}
+    .brand{display:flex;align-items:center;gap:12px;padding:0 6px;margin-bottom:28px;}
+    .brand-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;}
+    .brand-name{font-family:'Playfair Display',serif;font-weight:700;font-size:14px;color:#fff;line-height:1.2;}
+    .brand-sub{font-size:10px;color:rgba(255,255,255,.38);text-transform:uppercase;letter-spacing:.1em;}
+
+    /* Role badge */
+    .role-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:0 6px 18px;width:calc(100% - 12px);}
+    .role-student{background:rgba(201,168,76,.18);color:var(--gold-light);}
+    .role-faculty{background:rgba(36,72,126,.4);color:#a8c4f0;}
+    .role-librarian{background:rgba(26,107,58,.3);color:#7dd4a4;}
+
+    /* Nav */
+    .nav-section{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.25);padding:0 12px;margin:16px 0 4px;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.50);transition:all .18s;margin-bottom:2px;}
+    .nav-item:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.92);}
+    .nav-item.active{background:rgba(201,168,76,.18);color:var(--gold-light);font-weight:600;}
+    .nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;}
+    .nav-item .ni{font-size:15px;width:20px;text-align:center;}
+
+    /* Flash messages */
+    .flash{padding:13px 18px;border-radius:9px;font-size:13.5px;font-weight:500;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+    .flash-success{background:var(--green-light);color:var(--green);border-left:3px solid var(--green);}
+    .flash-error{background:var(--red-light);color:var(--red);border-left:3px solid var(--red);}
+
+    /* Cards */
+    .card{background:var(--card);border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:22px;}
+    .card-header{padding:17px 24px;border-bottom:1px solid var(--cream-border);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cream);}
+    .card-body{padding:24px;}
+
+    /* Stats */
+    .stats-row{display:grid;gap:16px;margin-bottom:26px;}
+    .s2{grid-template-columns:repeat(2,1fr);}.s3{grid-template-columns:repeat(3,1fr);}
+    .s4{grid-template-columns:repeat(4,1fr);}.s5{grid-template-columns:repeat(5,1fr);}
+    .s6{grid-template-columns:repeat(6,1fr);}
+    .stat-tile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow);}
+    .stat-accent{width:28px;height:3px;border-radius:2px;margin-bottom:12px;}
+    .stat-value{font-family:'Playfair Display',serif;font-size:2.1rem;line-height:1;color:var(--navy);}
+    .stat-label{font-size:12px;color:var(--muted);margin-top:4px;font-weight:500;}
+
+    /* Tables */
+    .data-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+    .data-table th{text-align:left;padding:10px 16px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1.5px solid var(--cream-border);background:var(--cream);white-space:nowrap;}
+    .data-table th a{text-decoration:none;color:inherit;}
+    .data-table td{padding:12px 16px;border-bottom:1px solid var(--cream-border);vertical-align:middle;}
+    .data-table tr:last-child td{border-bottom:none;}
+    .data-table tr:hover td{background:rgba(15,32,68,.02);}
+
+    /* Forms */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+    .field{margin-bottom:18px;}
+    .field label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:7px;}
+    .field input,.field select,.field textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;color:var(--ink);background:var(--card);outline:none;transition:border-color .2s,box-shadow .2s;}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy-light);box-shadow:0 0 0 3px rgba(26,52,97,.12);}
+    .field input::placeholder{color:#b0bcd0;}
+    .field textarea{resize:vertical;min-height:70px;}
+    .field-hint{font-size:11px;color:var(--muted);margin-top:5px;}
+
+    /* Buttons */
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;border:none;cursor:pointer;text-decoration:none;transition:all .2s;font-family:'Inter',sans-serif;}
+    .btn-primary{background:var(--navy);color:#fff;}.btn-primary:hover{background:var(--navy-light);transform:translateY(-1px);box-shadow:0 4px 14px rgba(15,32,68,.30);}
+    .btn-gold{background:var(--gold);color:#fff;}.btn-gold:hover{background:var(--gold-light);color:var(--navy);transform:translateY(-1px);}
+    .btn-green{background:var(--green);color:#fff;}.btn-green:hover{opacity:.88;transform:translateY(-1px);}
+    .btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--border);}.btn-outline:hover{border-color:var(--navy);color:var(--navy);background:rgba(15,32,68,.04);}
+    .btn-danger{background:var(--red-light);color:var(--red);border:1.5px solid rgba(192,57,43,.2);}.btn-danger:hover{background:var(--red);color:#fff;}
+    .btn-danger-solid{background:var(--red);color:#fff;}.btn-danger-solid:hover{opacity:.88;}
+    .btn-sm{padding:7px 13px;font-size:12px;}.btn-full{width:100%;justify-content:center;}.btn-icon{padding:7px 10px;}
+
+    /* Search */
+    .search-box{display:flex;gap:10px;margin-bottom:20px;align-items:center;flex-wrap:wrap;}
+    .search-wrap{position:relative;flex:1;min-width:200px;}
+    .search-wrap input{width:100%;padding:11px 14px 11px 42px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;font-family:'Inter',sans-serif;outline:none;background:var(--card);transition:border-color .2s;}
+    .search-wrap input:focus{border-color:var(--navy-light);box-shadow:0 0 0 3px rgba(26,52,97,.10);}
+    .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--muted);pointer-events:none;}
+    .search-select{padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'Inter',sans-serif;outline:none;background:var(--card);color:var(--ink);}
+
+    /* Badges */
+    .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+    .badge-navy{background:rgba(15,32,68,.10);color:var(--navy);}
+    .badge-gold{background:rgba(201,168,76,.18);color:#7a5a0a;}
+    .badge-muted{background:var(--cream-dark);color:var(--muted);}
+    .badge-red{background:var(--red-light);color:var(--red);}
+    .badge-green{background:var(--green-light);color:var(--green);}
+    .badge-blue{background:rgba(36,72,126,.10);color:var(--navy-light);}
+    .badge-tan{background:rgba(201,168,76,.18);color:#7a5a0a;}
+    .badge-maroon{background:rgba(15,32,68,.10);color:var(--navy);}
+    .badge-purple{background:rgba(90,45,140,.1);color:#5a2d8c;}
+
+    /* Availability pills */
+    .avail-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+    .avail-ok{background:var(--green-light);color:var(--green);}
+    .avail-low{background:var(--amber-light);color:var(--amber);}
+    .avail-none{background:var(--red-light);color:var(--red);}
+
+    /* Status pills */
+    .status-pending{background:var(--amber-light);color:var(--amber);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+    .status-approved{background:var(--green-light);color:var(--green);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+    .status-rejected{background:var(--red-light);color:var(--red);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+    .status-returned{background:var(--cream-dark);color:var(--muted);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+    .status-overdue{background:var(--red-light);color:var(--red);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+
+    /* Tabs */
+    .tab-filter{display:flex;gap:4px;margin-bottom:20px;border-bottom:1.5px solid var(--border);}
+    .tab-btn{padding:10px 18px;font-size:13.5px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-1.5px;transition:all .18s;text-decoration:none;font-family:'Inter',sans-serif;}
+    .tab-btn:hover{color:var(--ink);}.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy);}
+
+    /* Misc */
+    .confirm-box{background:var(--red-light);border:1.5px solid rgba(192,57,43,.2);border-radius:12px;padding:24px;margin-bottom:22px;}
+    .empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+    .empty-state .ei{font-size:3rem;margin-bottom:14px;}
+    .detail-row{padding:13px 20px;border-bottom:1px solid var(--cream-border);}
+    .detail-row:nth-child(odd){background:var(--cream);}
+    .detail-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:3px;}
+    .detail-value{font-size:14px;color:var(--ink);}
+    .progress-wrap{height:8px;background:var(--cream-dark);border-radius:6px;overflow:hidden;}
+    .progress-bar{height:100%;background:linear-gradient(90deg,var(--navy),var(--navy-light));border-radius:6px;}
+    .user-card{padding:12px;border-radius:10px;background:rgba(255,255,255,.07);margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+    .info-box{background:rgba(15,32,68,.05);border:1.5px solid rgba(15,32,68,.10);border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;color:var(--muted);line-height:1.8;}
+    .flex{display:flex;}.items-center{align-items:center;}.justify-between{justify-content:space-between;}
+    .gap-8{gap:8px;}.gap-12{gap:12px;}.gap-16{gap:16px;}
+    .mt-auto{margin-top:auto;}.text-muted{color:var(--muted);font-size:13px;}.fw-600{font-weight:600;}
+    .section-title{font-size:1.55rem;margin-bottom:4px;color:var(--navy);}
+    .section-sub{font-size:13px;color:var(--muted);margin-bottom:22px;}
+    .divider{border:none;border-top:1px solid var(--border);margin:20px 0;}
+    @media(max-width:900px){.stats-row{grid-template-columns:1fr 1fr!important;}.form-grid{grid-template-columns:1fr;}.sidebar{display:none;}.main{padding:20px;}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+    .anim{animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both;}
+    .d1{animation-delay:.05s;}.d2{animation-delay:.10s;}.d3{animation-delay:.15s;}
+    .d4{animation-delay:.20s;}.d5{animation-delay:.25s;}.d6{animation-delay:.30s;}.d7{animation-delay:.35s;}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">📚</div>
+      <div>
+        <div class="brand-name">Library</div>
+        <div class="brand-sub">Management System</div>
+      </div>
+    </div>
+
+    {% if session.is_librarian %}
+      <div class="role-pill role-librarian">📚 Librarian</div>
+    {% elif session.user_role == 'faculty' %}
+      <div class="role-pill role-faculty">🎓 Faculty</div>
+    {% else %}
+      <div class="role-pill role-student">🧑‍🎓 Student</div>
+    {% endif %}
+
+    <div class="nav-section">Main</div>
+    <a href="/dashboard" class="nav-item {% if request.endpoint=='dashboard' %}active{% endif %}"><span class="ni">🏠</span> Dashboard</a>
+
+    {% if session.user_role == 'student' %}
+      <div class="nav-section">Academic</div>
+      <a href="/student/profile"         class="nav-item {% if request.endpoint=='student_profile'  %}active{% endif %}"><span class="ni">🪪</span> My Profile</a>
+      <a href="/student/courses"         class="nav-item {% if request.endpoint=='student_courses'  %}active{% endif %}"><span class="ni">📚</span> My Courses</a>
+      <a href="/student/courses/catalog" class="nav-item {% if request.endpoint=='course_catalog'   %}active{% endif %}"><span class="ni">📋</span> Course Catalog</a>
+      <div class="nav-section">Library</div>
+      <a href="/books"       class="nav-item {% if request.endpoint in ['books_list','book_detail'] %}active{% endif %}"><span class="ni">📖</span> Browse Books</a>
+      <a href="/my-requests" class="nav-item {% if request.endpoint=='my_requests' %}active{% endif %}"><span class="ni">📬</span> My Requests</a>
+
+    {% elif session.is_librarian %}
+      <div class="nav-section">Academic</div>
+      <a href="/faculty/profile"   class="nav-item {% if request.endpoint=='faculty_profile'   %}active{% endif %}"><span class="ni">🪪</span> My Profile</a>
+      <a href="/faculty/students"  class="nav-item {% if request.endpoint=='faculty_students'  %}active{% endif %}"><span class="ni">👥</span> Students</a>
+      <a href="/faculty/directory" class="nav-item {% if request.endpoint=='faculty_directory' %}active{% endif %}"><span class="ni">🎓</span> Faculty Directory</a>
+      <div class="nav-section">Library – Books</div>
+      <a href="/books"     class="nav-item {% if request.endpoint in ['books_list','book_detail'] and request.endpoint!='add_book' %}active{% endif %}"><span class="ni">📖</span> All Books</a>
+      <a href="/books/add" class="nav-item {% if request.endpoint=='add_book' %}active{% endif %}"><span class="ni">➕</span> Add Book</a>
+      <div class="nav-section">Library – Requests</div>
+      <a href="/librarian/requests"                      class="nav-item {% if request.endpoint=='librarian_requests' and request.args.get('status','Pending')=='Pending' %}active{% endif %}"><span class="ni">⏳</span> Pending{% if pending_count is defined and pending_count %}<span class="nav-badge">{{ pending_count }}</span>{% endif %}</a>
+      <a href="/librarian/requests?status=Approved"      class="nav-item {% if request.endpoint=='librarian_requests' and request.args.get('status')=='Approved' %}active{% endif %}"><span class="ni">✅</span> Active Borrows</a>
+      <a href="/librarian/requests?status=Approved&overdue=1" class="nav-item"><span class="ni">⚠️</span> Overdue</a>
+      <a href="/librarian/requests?status=Returned"      class="nav-item {% if request.endpoint=='librarian_requests' and request.args.get('status')=='Returned' %}active{% endif %}"><span class="ni">↩️</span> Returned</a>
+      <div class="nav-section">Library – Members</div>
+      <a href="/members"     class="nav-item {% if request.endpoint in ['members_list','edit_member','delete_member'] %}active{% endif %}"><span class="ni">👤</span> All Members</a>
+      <a href="/members/add" class="nav-item {% if request.endpoint=='add_member' %}active{% endif %}"><span class="ni">➕</span> Add Member</a>
+
+    {% else %}{# regular faculty #}
+      <div class="nav-section">Academic</div>
+      <a href="/faculty/profile"   class="nav-item {% if request.endpoint=='faculty_profile'   %}active{% endif %}"><span class="ni">🪪</span> My Profile</a>
+      <a href="/faculty/students"  class="nav-item {% if request.endpoint=='faculty_students'  %}active{% endif %}"><span class="ni">👥</span> Students</a>
+      <a href="/faculty/directory" class="nav-item {% if request.endpoint=='faculty_directory' %}active{% endif %}"><span class="ni">🎓</span> Faculty Directory</a>
+      <div class="nav-section">Library</div>
+      <a href="/books"       class="nav-item {% if request.endpoint in ['books_list','book_detail'] %}active{% endif %}"><span class="ni">📖</span> Browse Books</a>
+      <a href="/my-requests" class="nav-item {% if request.endpoint=='my_requests' %}active{% endif %}"><span class="ni">📬</span> My Requests</a>
+    {% endif %}
+
+    <div style="margin-top:auto;">
+      <div class="user-card">
+        <span style="font-size:1.4rem;">{% if session.is_librarian %}📚{% elif session.user_role=='faculty' %}🎓{% else %}🧑‍🎓{% endif %}</span>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:#fff;">{{ session.user_name }}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.4);">{% if session.is_librarian %}Librarian{% elif session.user_role=='faculty' %}Faculty{% else %}Student{% endif %}</div>
+        </div>
+      </div>
+      <a href="/logout" class="nav-item" style="color:rgba(192,57,43,.8);"><span class="ni">🚪</span> Sign Out</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">{{ "✓" if cat=="success" else "⚠" }} {{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

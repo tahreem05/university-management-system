@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block content %}
+<div class="anim">
+  <h2 class="section-title">Welcome, <em>{{ user.designation or 'Prof.' }} {{ user.name.split()[-1] }}</em></h2>
+  <p class="section-sub">{{ user.department or 'Faculty' }} · Academic overview</p>
+  <div class="stats-row s4">
+    <div class="stat-tile anim d1"><div class="stat-accent" style="background:var(--maroon);"></div><div class="stat-value">{{ s_cnt }}</div><div class="stat-label">Students</div></div>
+    <div class="stat-tile anim d2"><div class="stat-accent" style="background:var(--tan);"></div><div class="stat-value">{{ f_cnt }}</div><div class="stat-label">Faculty</div></div>
+    <div class="stat-tile anim d3"><div class="stat-accent" style="background:var(--blue);"></div><div class="stat-value">{{ b_cnt }}</div><div class="stat-label">Library Books</div></div>
+    <div class="stat-tile anim d4"><div class="stat-accent" style="background:var(--blue);"></div><div class="stat-value">{{ active_borrows }}</div><div class="stat-label">My Borrows</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div class="card anim d2"><div class="card-header">📬 My Book Requests</div>
+      {% if my_requests %}<table class="data-table"><thead><tr><th>Book</th><th>Status</th><th>Due</th></tr></thead><tbody>
+      {% for r in my_requests %}<tr><td style="font-size:13px;">{{ r.title[:28] }}{% if r.title|length>28 %}…{% endif %}</td>
+      <td><span class="status-{{ r.status|lower }}">{{ r.status }}</span></td>
+      <td style="font-size:12px;color:var(--muted);">{{ r.due_date or '—' }}</td></tr>{% endfor %}
+      </tbody></table>
+      {% else %}<div class="card-body text-muted">No requests. <a href="/books" style="color:var(--maroon);">Browse books →</a></div>{% endif %}
+    </div>
+    <div class="card anim d3"><div class="card-header">⚡ Quick Actions</div><div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+      <a href="/books" class="btn btn-primary">📖 Browse Library</a>
+      <a href="/my-requests" class="btn btn-outline">📬 My Requests</a>
+      <a href="/faculty/students" class="btn btn-outline">👥 View Students</a>
+    </div></div>
+  </div>
+</div>{% endblock %}

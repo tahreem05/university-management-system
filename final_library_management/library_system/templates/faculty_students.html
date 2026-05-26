@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Student Records{% endblock %}{% block content %}
+<div class="anim">
+  <h2 class="section-title">👥 Student Records</h2><p class="section-sub">Browse all registered students.</p>
+  <form method="GET" action="/faculty/students" class="search-box">
+    <div class="search-wrap"><span class="search-icon">🔍</span><input name="q" value="{{ query }}" placeholder="Search by name, email or ID…"></div>
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if query %}<a href="/faculty/students" class="btn btn-outline">✕ Clear</a>{% endif %}
+  </form>
+  <div class="card">{% if students %}
+    <table class="data-table"><thead><tr><th>Name</th><th>Student ID</th><th>Email</th><th>Program</th><th>Year</th><th>Registered</th></tr></thead><tbody>
+    {% for s in students %}<tr>
+      <td><div class="flex items-center gap-8"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--maroon),var(--maroon-light));display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#fff;font-family:'DM Serif Display',serif;">{{ s.name[0] }}</div><span class="fw-600">{{ s.name }}</span></div></td>
+      <td style="font-size:12px;color:var(--muted);">{{ s.student_id }}</td>
+      <td style="font-size:13px;">{{ s.email }}</td>
+      <td>{{ s.program or '—' }}</td>
+      <td><span class="badge badge-maroon">{{ s.year or '—' }}</span></td>
+      <td style="font-size:12px;color:var(--muted);">{{ s.created_at.strftime("%b %d, %Y") if s.created_at else '—' }}</td>
+    </tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty-state"><div class="ei">👤</div><div class="fw-600">No students found</div></div>{% endif %}
+  </div>
+</div>{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}My Profile{% endblock %}{% block content %}
+<div class="anim" style="max-width:700px;">
+  <h2 class="section-title">🪪 My Profile</h2><p class="section-sub">Your personal information.</p>
+  <div class="card"><div class="card-body">
+    <div style="display:flex;align-items:center;gap:20px;margin-bottom:24px;">
+      <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--maroon),var(--maroon-light));display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff;font-family:'DM Serif Display',serif;">{{ user.name[0] }}</div>
+      <div><div style="font-family:'DM Serif Display',serif;font-size:1.3rem;">{{ user.name }}</div><div class="text-muted">{{ user.email }}</div>
+      <span class="badge badge-maroon" style="margin-top:6px;">{{ user.program or 'Student' }} · {{ user.year or '' }}</span></div>
+    </div>
+    <div class="divider"></div>
+    <form method="POST" action="/student/profile">
+      <div class="form-grid">
+        <div class="field"><label>Full Name</label><input name="name" value="{{ user.name }}"></div>
+        <div class="field"><label>Student ID</label><input value="{{ user.student_id }}" disabled style="background:var(--cream);cursor:not-allowed;"></div>
+        <div class="field"><label>Program</label><input name="program" value="{{ user.program or '' }}"></div>
+        <div class="field"><label>Year</label><select name="year">{% for y in ["1st Year","2nd Year","3rd Year","4th Year","Graduate"] %}<option {% if user.year==y %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+        <div class="field"><label>Phone</label><input name="phone" value="{{ user.phone or '' }}"></div>
+      </div>
+      <div class="divider"></div>
+      <button type="submit" class="btn btn-primary">💾 Save</button>
+    </form>
+  </div></div>
+</div>{% endblock %}

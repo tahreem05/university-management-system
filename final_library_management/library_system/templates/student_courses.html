@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}My Courses{% endblock %}{% block content %}
+<div class="anim">
+  <div class="flex justify-between items-center" style="margin-bottom:6px;">
+    <div><h2 class="section-title">📚 My Courses</h2><p class="section-sub" style="margin-bottom:0;">Enrolled and completed courses.</p></div>
+    <a href="/student/courses/catalog" class="btn btn-primary">📋 Course Catalog</a>
+  </div>
+  <div class="card" style="margin-top:20px;">{% if enrolments %}
+    <table class="data-table"><thead><tr><th>Code</th><th>Course</th><th>Credits</th><th>Grade</th><th>Status</th></tr></thead><tbody>
+    {% for e in enrolments %}<tr>
+      <td style="font-weight:700;color:var(--maroon);font-size:12px;">{{ e.code }}</td>
+      <td style="font-weight:500;">{{ e.name }}</td><td>{{ e.credits }}</td>
+      <td style="font-weight:700;color:{% if e.grade and e.grade[0]=='A' %}var(--maroon){% elif e.grade and e.grade[0]=='B' %}#7a4e1a{% else %}var(--muted){% endif %};">{{ e.grade or '—' }}</td>
+      <td><span class="badge badge-{% if e.status=='Completed' %}maroon{% elif e.status=='Enrolled' %}tan{% else %}muted{% endif %}">{{ e.status }}</span></td>
+    </tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty-state"><div class="ei">📭</div><div class="fw-600">No courses yet</div><a href="/student/courses/catalog" class="btn btn-primary" style="margin-top:16px;">Browse Catalog</a></div>{% endif %}
+  </div>
+</div>{% endblock %}

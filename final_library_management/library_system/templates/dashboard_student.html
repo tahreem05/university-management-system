@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block content %}
+<div class="anim">
+  <h2 class="section-title">Hello, <em>{{ user.name.split()[0] }}</em> 👋</h2>
+  <p class="section-sub">Your academic & library overview.</p>
+  <div class="stats-row s4">
+    <div class="stat-tile anim d1"><div class="stat-accent" style="background:var(--maroon);"></div><div class="stat-value">{{ gpa }}</div><div class="stat-label">GPA</div></div>
+    <div class="stat-tile anim d2"><div class="stat-accent" style="background:var(--tan);"></div><div class="stat-value">{{ enrolments|length }}</div><div class="stat-label">Courses</div></div>
+    <div class="stat-tile anim d3"><div class="stat-accent" style="background:var(--blue);"></div><div class="stat-value">{{ active_borrows }}</div><div class="stat-label">Books Borrowed</div></div>
+    <div class="stat-tile anim d4"><div class="stat-accent" style="background:var(--tan);"></div><div class="stat-value">{{ pending }}</div><div class="stat-label">Pending Requests</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div class="card anim d2"><div class="card-header"><span>📚 My Courses</span><a href="/student/courses" class="btn btn-outline btn-sm">View All</a></div>
+      {% if enrolments %}<table class="data-table"><thead><tr><th>Code</th><th>Course</th><th>Grade</th></tr></thead><tbody>
+      {% for e in enrolments[:5] %}<tr><td style="font-weight:700;color:var(--maroon);font-size:12px;">{{ e.code }}</td><td style="font-size:13px;">{{ e.name }}</td>
+      <td style="font-weight:700;color:{% if e.grade and e.grade[0]=='A' %}var(--maroon){% elif e.grade and e.grade[0]=='B' %}#7a4e1a{% else %}var(--muted){% endif %};">{{ e.grade or '—' }}</td></tr>{% endfor %}
+      </tbody></table>
+      {% else %}<div class="card-body text-muted">No courses. <a href="/student/courses/catalog" style="color:var(--maroon);">Browse →</a></div>{% endif %}
+    </div>
+    <div class="card anim d3"><div class="card-header"><span>📬 My Book Requests</span><a href="/my-requests" class="btn btn-outline btn-sm">View All</a></div>
+      {% if my_requests %}<table class="data-table"><thead><tr><th>Book</th><th>Status</th><th>Due</th></tr></thead><tbody>
+      {% for r in my_requests %}<tr><td style="font-size:13px;font-weight:500;">{{ r.title[:28] }}{% if r.title|length>28 %}…{% endif %}</td>
+      <td><span class="status-{{ r.status|lower }}">{{ r.status }}</span></td>
+      <td style="font-size:12px;color:var(--muted);">{{ r.due_date or '—' }}</td></tr>{% endfor %}
+      </tbody></table>
+      {% else %}<div class="card-body"><p class="text-muted" style="margin-bottom:14px;">No requests yet. Browse the library to request books.</p>
+      <a href="/books" class="btn btn-primary btn-full">📖 Browse Books</a></div>{% endif %}
+    </div>
+  </div>
+</div>{% endblock %}

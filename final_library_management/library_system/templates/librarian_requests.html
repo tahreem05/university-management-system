@@ -1,0 +1,63 @@
+{% extends "base.html" %}{% block title %}Borrow Requests{% endblock %}{% block content %}
+<div class="anim">
+  <h2 class="section-title">📋 Borrow Requests</h2>
+  <p class="section-sub">Review, approve, and manage all book borrow requests.</p>
+  <div class="stats-row s5">
+    <div class="stat-tile anim d1"><div class="stat-accent" style="background:#e8a020;"></div><div class="stat-value">{{ pending_cnt }}</div><div class="stat-label">Pending</div></div>
+    <div class="stat-tile anim d2"><div class="stat-accent" style="background:var(--green);"></div><div class="stat-value">{{ approved_cnt }}</div><div class="stat-label">Active</div></div>
+    <div class="stat-tile anim d3"><div class="stat-accent" style="background:var(--coral);"></div><div class="stat-value">{{ overdue_cnt }}</div><div class="stat-label">Overdue</div></div>
+    <div class="stat-tile anim d4"><div class="stat-accent" style="background:var(--muted);"></div><div class="stat-value">{{ returned_cnt }}</div><div class="stat-label">Returned</div></div>
+    <div class="stat-tile anim d5"><div class="stat-accent" style="background:var(--coral);"></div><div class="stat-value">{{ rejected_cnt }}</div><div class="stat-label">Rejected</div></div>
+  </div>
+  <div class="tab-filter">
+    <a href="/librarian/requests?status=Pending"  class="tab-btn {% if status_filter=='Pending'  %}active{% endif %}">⏳ Pending ({{ pending_cnt }})</a>
+    <a href="/librarian/requests?status=Approved" class="tab-btn {% if status_filter=='Approved' %}active{% endif %}">✅ Active ({{ approved_cnt }})</a>
+    <a href="/librarian/requests?status=Returned" class="tab-btn {% if status_filter=='Returned' %}active{% endif %}">↩ Returned ({{ returned_cnt }})</a>
+    <a href="/librarian/requests?status=Rejected" class="tab-btn {% if status_filter=='Rejected' %}active{% endif %}">❌ Rejected ({{ rejected_cnt }})</a>
+  </div>
+
+  <div class="card anim">{% if reqs %}
+    <table class="data-table"><thead><tr>
+      <th>#</th><th>Requester</th><th>Type</th><th>Book</th><th>Requested</th>
+      {% if status_filter=='Approved' %}<th>Due Date</th><th>Overdue?</th>{% endif %}
+      {% if status_filter=='Returned' %}<th>Returned</th>{% endif %}
+      {% if status_filter in ['Pending','Approved'] %}<th style="text-align:center;">Actions</th>{% endif %}
+    </tr></thead><tbody>
+    {% for r in reqs %}
+    {% set is_overdue = status_filter=='Approved' and r.due_date and r.due_date.isoformat() < today %}
+    <tr>
+      <td style="color:var(--muted);font-size:12px;font-weight:600;">#{{ r.request_id }}</td>
+      <td><div style="font-weight:600;font-size:13px;">{{ r.requester_name }}</div><div style="font-size:11px;color:var(--muted);">{{ r.requester_email }}</div></td>
+      <td><span class="badge badge-{% if r.requester_type=='student' %}maroon{% else %}blue{% endif %}">{{ r.requester_type }}</span></td>
+      <td style="font-weight:500;font-size:13px;">{{ r.title }}</td>
+      <td style="font-size:12px;color:var(--muted);">{{ r.request_date }}</td>
+      {% if status_filter=='Approved' %}
+      <td style="font-size:12px;{% if is_overdue %}color:var(--coral);font-weight:700;{% else %}color:var(--muted);{% endif %}">{{ r.due_date or '—' }}</td>
+      <td>{% if is_overdue %}<span class="status-overdue">⚠ Overdue</span>{% else %}<span class="status-approved">On Time</span>{% endif %}</td>
+      {% endif %}
+      {% if status_filter=='Returned' %}<td style="font-size:12px;color:var(--muted);">{{ r.return_date or '—' }}</td>{% endif %}
+      {% if status_filter=='Pending' %}
+      <td>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:center;">
+          <form method="POST" action="/librarian/approve/{{ r.request_id }}" style="display:flex;gap:6px;align-items:center;">
+            <input type="date" name="due_date" value="{{ (today|string)[:10] }}" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;" required>
+            <button type="submit" class="btn btn-green btn-sm">✅ Approve</button>
+          </form>
+          <form method="POST" action="/librarian/reject/{{ r.request_id }}" style="display:flex;gap:6px;">
+            <input name="notes" placeholder="Reason (optional)" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;width:130px;">
+            <button type="submit" class="btn btn-danger btn-sm">❌ Reject</button>
+          </form>
+        </div>
+      </td>
+      {% elif status_filter=='Approved' %}
+      <td style="text-align:center;">
+        <form method="POST" action="/librarian/return/{{ r.request_id }}" style="display:inline;">
+          <button type="submit" class="btn btn-outline btn-sm" onclick="return confirm('Mark as returned?')">↩ Return</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty-state"><div class="ei">{% if status_filter=='Pending' %}⏳{% elif status_filter=='Approved' %}✅{% else %}📭{% endif %}</div>
+    <div class="fw-600">No {{ status_filter|lower }} requests</div></div>{% endif %}
+  </div>
+</div>{% endblock %}

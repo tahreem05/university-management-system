@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block title %}Books{% endblock %}{% block content %}
+<div class="anim">
+  <div class="flex justify-between items-center" style="margin-bottom:6px;">
+    <div><h2 class="section-title">📖 Library Books</h2><p class="section-sub" style="margin-bottom:0;">{% if session.is_librarian %}Manage all books.{% else %}Browse and request books.{% endif %}</p></div>
+    {% if session.is_librarian %}<a href="/books/add" class="btn btn-primary">➕ Add Book</a>{% endif %}
+  </div>
+  <div class="stats-row s4" style="margin-top:20px;">
+    <div class="stat-tile anim d1"><div class="stat-accent" style="background:var(--maroon);"></div><div class="stat-value">{{ stats.t or 0 }}</div><div class="stat-label">Titles</div></div>
+    <div class="stat-tile anim d2"><div class="stat-accent" style="background:var(--tan);"></div><div class="stat-value">{{ stats.c or 0 }}</div><div class="stat-label">Total Copies</div></div>
+    <div class="stat-tile anim d3"><div class="stat-accent" style="background:var(--green);"></div><div class="stat-value">{{ stats.a or 0 }}</div><div class="stat-label">Available</div></div>
+    <div class="stat-tile anim d4"><div class="stat-accent" style="background:var(--coral);"></div><div class="stat-value">{{ (stats.c or 0)-(stats.a or 0) }}</div><div class="stat-label">Borrowed</div></div>
+  </div>
+  <form method="GET" action="/books" class="search-box anim">
+    <div class="search-wrap"><span class="search-icon">🔍</span><input name="q" value="{{ query }}" placeholder="Search books…"></div>
+    <select name="field" class="search-select">
+      <option value="title" {% if field=='title' %}selected{% endif %}>Title</option>
+      <option value="author" {% if field=='author' %}selected{% endif %}>Author</option>
+      <option value="category" {% if field=='category' %}selected{% endif %}>Category</option>
+      <option value="isbn" {% if field=='isbn' %}selected{% endif %}>ISBN</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if query %}<a href="/books" class="btn btn-outline">✕ Clear</a>{% endif %}
+  </form>
+  <div class="card anim">{% if books %}
+    <table class="data-table"><thead><tr>
+      <th><a href="/books?sort=book_id&order={{ 'asc' if sort=='book_id' and order=='desc' else 'desc' }}&q={{ query }}&field={{ field }}"># {% if sort=='book_id' %}{{ '↓' if order=='desc' else '↑' }}{% endif %}</a></th>
+      <th><a href="/books?sort=title&order={{ 'asc' if sort=='title' and order=='desc' else 'desc' }}&q={{ query }}&field={{ field }}">Title {% if sort=='title' %}{{ '↓' if order=='desc' else '↑' }}{% endif %}</a></th>
+      <th><a href="/books?sort=author&order={{ 'asc' if sort=='author' and order=='desc' else 'desc' }}&q={{ query }}&field={{ field }}">Author {% if sort=='author' %}{{ '↓' if order=='desc' else '↑' }}{% endif %}</a></th>
+      <th>Category</th><th>Available</th><th style="text-align:center;">Action</th>
+    </tr></thead><tbody>{% for b in books %}<tr>
+      <td style="color:var(--muted);font-size:12px;font-weight:600;">#{{ b.book_id }}</td>
+      <td><a href="/books/{{ b.book_id }}" style="font-weight:600;color:var(--maroon);text-decoration:none;">{{ b.title }}</a></td>
+      <td>{{ b.author }}</td>
+      <td>{% if b.category %}<span class="badge badge-tan">{{ b.category }}</span>{% else %}—{% endif %}</td>
+      <td>{% if b.available==0 %}<span class="avail-pill avail-none">⬤ None</span>
+          {% elif b.available<=1 %}<span class="avail-pill avail-low">⬤ {{ b.available }}</span>
+          {% else %}<span class="avail-pill avail-ok">⬤ {{ b.available }}</span>{% endif %}
+      </td>
+      <td style="text-align:center;"><div class="flex gap-8" style="justify-content:center;">
+        <a href="/books/{{ b.book_id }}" class="btn btn-outline btn-sm">View</a>
+        {% if session.is_librarian %}
+        <a href="/books/edit/{{ b.book_id }}"   class="btn btn-outline btn-sm btn-icon">✏️</a>
+        <a href="/books/delete/{{ b.book_id }}" class="btn btn-danger  btn-sm btn-icon">🗑</a>
+        {% endif %}
+      </div></td>
+    </tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty-state"><div class="ei">📭</div><div class="fw-600">No books found</div>
+    {% if session.is_librarian and not query %}<a href="/books/add" class="btn btn-primary" style="margin-top:16px;">➕ Add First Book</a>{% endif %}</div>{% endif %}
+  </div>
+</div>{% endblock %}

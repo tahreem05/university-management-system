@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}My Requests{% endblock %}{% block content %}
+<div class="anim">
+  <div class="flex justify-between items-center" style="margin-bottom:6px;">
+    <div><h2 class="section-title">📬 My Book Requests</h2><p class="section-sub" style="margin-bottom:0;">Track all your borrow requests.</p></div>
+    <a href="/books" class="btn btn-primary">📖 Browse Books</a>
+  </div>
+  <div class="card" style="margin-top:20px;">{% if requests %}
+    <table class="data-table"><thead><tr><th>#</th><th>Book Title</th><th>Author</th><th>Requested</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    {% for r in requests %}<tr>
+      <td style="color:var(--muted);font-size:12px;font-weight:600;">#{{ r.request_id }}</td>
+      <td style="font-weight:600;font-size:13px;">{{ r.title }}</td>
+      <td style="font-size:13px;color:var(--muted);">{{ r.author }}</td>
+      <td style="font-size:12px;color:var(--muted);">{{ r.request_date }}</td>
+      <td style="font-size:12px;color:var(--muted);">{{ r.due_date or '—' }}</td>
+      <td><span class="status-{{ r.status|lower }}">
+        {% if r.status=='Pending' %}⏳ Pending
+        {% elif r.status=='Approved' %}✅ Approved
+        {% elif r.status=='Rejected' %}❌ Rejected
+        {% else %}↩ Returned{% endif %}
+      </span></td>
+      <td>{% if r.status=='Pending' %}
+        <form method="POST" action="/borrow/cancel/{{ r.request_id }}" style="display:inline;">
+          <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this request?')">Cancel</button>
+        </form>
+        {% elif r.status=='Rejected' and r.notes %}
+        <span class="text-muted" style="font-size:12px;" title="{{ r.notes }}">Note: {{ r.notes[:30] }}</span>
+        {% else %}—{% endif %}
+      </td>
+    </tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty-state"><div class="ei">📭</div><div class="fw-600">No requests yet</div>
+    <p class="text-muted" style="margin-top:8px;">Browse the library and click "Request to Borrow" on any available book.</p>
+    <a href="/books" class="btn btn-primary" style="margin-top:16px;">📖 Browse Books</a></div>{% endif %}
+  </div>
+</div>{% endblock %}

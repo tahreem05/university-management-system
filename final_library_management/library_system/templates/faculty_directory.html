@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Faculty Directory{% endblock %}{% block content %}
+<div class="anim">
+  <h2 class="section-title">🎓 Faculty Directory</h2><p class="section-sub">All registered faculty and library staff.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+    {% for f in all_faculty %}
+    <div class="card anim" style="margin-bottom:0;animation-delay:{{ loop.index0*0.04 }}s;"><div class="card-body">
+      <div class="flex items-center gap-12" style="margin-bottom:12px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,{% if f.is_librarian %}#226422,#4a8c4a{% else %}#8c5e2a,var(--tan){% endif %});display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;font-family:'DM Serif Display',serif;">{{ f.name[0] }}</div>
+        <div><div style="font-weight:600;font-size:14px;">{{ f.name }}</div>
+        <span class="badge {% if f.is_librarian %}badge-green{% else %}badge-tan{% endif %}" style="margin-top:3px;">{% if f.is_librarian %}📚 Librarian{% else %}{{ f.designation or 'Faculty' }}{% endif %}</span></div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.9;">
+        <div>🏢 {{ f.department or '—' }}</div>
+        <div>📧 {{ f.email }}</div>
+        {% if f.specialization %}<div>⭐ {{ f.specialization }}</div>{% endif %}
+      </div>
+    </div></div>{% endfor %}
+  </div>
+</div>{% endblock %}

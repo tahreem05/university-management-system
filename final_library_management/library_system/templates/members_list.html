@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Library Members{% endblock %}
+{% block content %}
+<div class="anim">
+  <div class="flex justify-between items-center" style="margin-bottom:6px;">
+    <div><h2 class="section-title">👤 Library Members</h2><p class="section-sub" style="margin-bottom:0;">Manage library member registrations.</p></div>
+    <a href="/members/add" class="btn btn-primary">➕ Add Member</a>
+  </div>
+  <form method="GET" action="/members" class="search-box" style="margin-top:20px;">
+    <div class="search-wrap"><span class="search-icon">🔍</span><input name="q" value="{{ query }}" placeholder="Search by name, email or phone…"></div>
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if query %}<a href="/members" class="btn btn-outline">✕ Clear</a>{% endif %}
+  </form>
+  <div class="card">{% if members %}
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th style="text-align:center;">Actions</th></tr></thead>
+      <tbody>{% for m in members %}<tr>
+        <td style="color:var(--muted);font-size:12px;font-weight:600;">#{{ m.member_id }}</td>
+        <td class="fw-600">{{ m.name }}</td>
+        <td style="font-size:13px;">{{ m.email }}</td>
+        <td style="font-size:13px;">{{ m.phone or '—' }}</td>
+        <td style="font-size:12px;color:var(--muted);">{{ m.created_at.strftime("%b %d, %Y") if m.created_at else '—' }}</td>
+        <td><div class="flex gap-8" style="justify-content:center;">
+          <a href="/members/edit/{{ m.member_id }}"   class="btn btn-outline btn-sm btn-icon">✏️</a>
+          <a href="/members/delete/{{ m.member_id }}" class="btn btn-danger  btn-sm btn-icon">🗑</a>
+        </div></td>
+      </tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<div class="empty-state"><div class="ei">👤</div><div class="fw-600">No members found</div><a href="/members/add" class="btn btn-primary" style="margin-top:16px;">➕ Add Member</a></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

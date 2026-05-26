@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}{{ "Edit" if mode=="edit" else "Add" }} Book{% endblock %}{% block content %}
+<div class="anim" style="max-width:760px;">
+  <div class="flex items-center gap-12" style="margin-bottom:26px;"><a href="/books" class="btn btn-outline btn-sm">← Back</a>
+  <div><h2 class="section-title" style="font-size:1.7rem;">{{ "✏️ Edit Book" if mode=="edit" else "➕ Add Book" }}</h2>
+  <p style="font-size:13px;color:var(--muted);">{% if mode=="edit" %}Editing: <strong>{{ book.title }}</strong>{% else %}Add to library catalog{% endif %}</p></div></div>
+  <div class="card"><div class="card-header"><span>📋 Book Info</span>{% if mode=="edit" %}<span class="badge badge-tan">#{{ book.book_id }}</span>{% endif %}</div><div class="card-body">
+    <form method="POST" action="{{ '/books/edit/'+book.book_id|string if mode=='edit' else '/books/add' }}">
+      <div class="form-grid">
+        <div class="field"><label>Title *</label><input name="title" value="{{ form.title or '' }}" required></div>
+        <div class="field"><label>Author *</label><input name="author" value="{{ form.author or '' }}" required></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Category</label><select name="category"><option value="">— Select —</option>
+          {% for c in ["Computer Science","Software Engineering","Databases","AI & ML","Networking","Operating Systems","Programming","Mathematics","Physics","Chemistry","Biology","Literature","History","Economics","Other"] %}
+          <option {% if (form.category or '')==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+        <div class="field"><label>ISBN</label><input name="isbn" value="{{ form.isbn or '' }}" placeholder="978-…"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Publisher</label><input name="publisher" value="{{ form.publisher or '' }}"></div>
+        <div class="field"><label>Year</label><input name="year" type="number" min="1000" max="2100" value="{{ form.year or '' }}"></div>
+      </div>
+      <div style="max-width:200px;"><div class="field"><label>Copies *</label><input name="quantity" type="number" min="1" value="{{ form.quantity or 1 }}" required>
+      {% if mode=="edit" %}<div class="field-hint">Available: {{ book.available }}/{{ book.quantity }}</div>{% endif %}</div></div>
+      <div class="divider"></div>
+      <div class="flex gap-12">
+        <button type="submit" class="btn btn-primary">{{ "💾 Save" if mode=="edit" else "➕ Add" }}</button>
+        <a href="/books" class="btn btn-outline">Cancel</a>
+        {% if mode=="edit" %}<a href="/books/delete/{{ book.book_id }}" class="btn btn-danger" style="margin-left:auto;">🗑 Delete</a>{% endif %}
+      </div>
+    </form>
+  </div></div>
+</div>{% endblock %}

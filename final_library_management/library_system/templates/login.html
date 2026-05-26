@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Sign In – Final Library Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--navy:#0f2044;--navy-mid:#1a3461;--navy-light:#24487e;--cream:#fdf6e3;--cream-dark:#f5ead0;--cream-border:#e8d8b0;--gold:#c9a84c;--gold-light:#e0c070;--ink:#0d1b35;--muted:#5a6a85;--red:#c0392b;--green:#1a6b3a;--border:#dde5f0;--card:#fff;}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;display:flex;}
+h1,h2,h3{font-family:'Playfair Display',serif;}
+.left{width:42%;background:var(--navy);display:flex;flex-direction:column;justify-content:space-between;padding:52px;position:relative;overflow:hidden;}
+.left::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(201,168,76,.12),transparent 60%),radial-gradient(circle at 80% 80%,rgba(36,72,126,.35),transparent 50%);}
+.right{flex:1;display:flex;align-items:center;justify-content:center;padding:52px;}
+.form-box{width:100%;max-width:400px;}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+.brand-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.brand-name{font-family:'Playfair Display',serif;font-weight:700;font-size:15px;color:#fff;}
+.hero{position:relative;z-index:1;margin-top:64px;}
+.hero h1{color:#fff;font-size:2.5rem;line-height:1.2;}
+.hero h1 em{color:var(--gold-light);}
+.hero p{color:rgba(255,255,255,.48);font-size:14px;margin-top:16px;line-height:1.75;}
+.feats{position:relative;z-index:1;}
+.feat{color:rgba(255,255,255,.55);font-size:13px;margin-bottom:11px;}
+.flash{padding:12px 16px;border-radius:8px;font-size:13px;font-weight:500;margin-bottom:18px;}
+.flash-error{background:rgba(192,57,43,.1);color:var(--red);border-left:3px solid var(--red);}
+.flash-success{background:rgba(26,107,58,.1);color:var(--green);border-left:3px solid var(--green);}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;}
+.field input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;color:var(--ink);background:var(--card);outline:none;transition:border-color .2s;}
+.field input:focus{border-color:var(--navy-light);box-shadow:0 0 0 3px rgba(26,52,97,.10);}
+.field input::placeholder{color:#b0bcd0;}
+.role-toggle{display:flex;background:var(--cream-dark);border-radius:10px;padding:4px;margin-bottom:22px;}
+.role-btn{flex:1;padding:9px;border-radius:7px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;transition:all .2s;background:transparent;color:var(--muted);}
+.role-btn.on{background:var(--card);box-shadow:0 1px 6px rgba(0,0,0,.08);}
+.role-btn.on.s{color:var(--navy);}.role-btn.on.f{color:#7a5a0a;}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;padding:11px;border-radius:8px;font-size:14px;font-weight:600;border:none;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;background:var(--navy);color:#fff;}
+.btn:hover{background:var(--navy-light);transform:translateY(-1px);box-shadow:0 4px 14px rgba(15,32,68,.28);}
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0;}
+a.link{color:var(--navy);font-weight:600;text-decoration:none;}
+a.link-gold{color:#7a5a0a;font-weight:600;text-decoration:none;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.anim{animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both;}
+@media(max-width:700px){.left{display:none;}.right{padding:30px;}}
+</style></head><body>
+<div class="left">
+  <div class="brand"><div class="brand-icon">📚</div><span class="brand-name">Final Library Management</span></div>
+  <div class="hero"><h1>One platform,<br><em>three roles.</em></h1>
+  <p>Students, faculty, and librarians — each with the right tools for their role.</p></div>
+  <div class="feats">
+    <div class="feat">🧑‍🎓 &nbsp;Students – courses, GPA, borrow books</div>
+    <div class="feat">🎓 &nbsp;Faculty – student records, browse library</div>
+    <div class="feat">📚 &nbsp;Librarian – manage books, members & requests</div>
+  </div>
+</div>
+<div class="right"><div class="form-box anim">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash flash-{{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  <h2 style="font-size:1.85rem;margin-bottom:6px;">Welcome back</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:22px;">Sign in to your account</p>
+  <div class="role-toggle">
+    <button type="button" class="role-btn on s" id="btn-s" onclick="setRole('student')">Student</button>
+    <button type="button" class="role-btn f"    id="btn-f" onclick="setRole('faculty')">Faculty / Librarian</button>
+  </div>
+  <form method="POST" action="/login">
+    <input type="hidden" name="role" id="role-input" value="student">
+    <div class="field"><label>Email</label><input type="email" name="email" placeholder="you@university.edu" required></div>
+    <div class="field"><label>Password</label><input type="password" name="password" placeholder="••••••••" required></div>
+    <button type="submit" class="btn">Sign In →</button>
+  </form>
+  <div class="divider"></div>
+  <p style="text-align:center;font-size:13px;color:var(--muted);">No account? Register as
+    <a href="/register/student" class="link">Student</a> or
+    <a href="/register/faculty" class="link-gold">Faculty / Librarian</a>
+  </p>
+</div></div>
+<script>
+function setRole(r){
+  const s=document.getElementById('btn-s'),f=document.getElementById('btn-f');
+  document.getElementById('role-input').value=r;
+  s.className='role-btn s'+(r==='student'?' on':'');
+  f.className='role-btn f'+(r==='faculty'?' on':'');
+}
+</script></body></html>

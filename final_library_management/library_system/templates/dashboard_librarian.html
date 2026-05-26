@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block title %}Librarian Dashboard{% endblock %}{% block content %}
+<div class="anim">
+  <h2 class="section-title">Welcome, <em>Librarian {{ user.name.split()[-1] }}</em> 📚</h2>
+  <p class="section-sub">Library management overview</p>
+  <div class="stats-row s7" style="grid-template-columns:repeat(7,1fr);">
+    <div class="stat-tile anim d1"><div class="stat-accent" style="background:var(--maroon);"></div><div class="stat-value">{{ s_cnt }}</div><div class="stat-label">Students</div></div>
+    <div class="stat-tile anim d2"><div class="stat-accent" style="background:var(--tan);"></div><div class="stat-value">{{ f_cnt }}</div><div class="stat-label">Faculty</div></div>
+    <div class="stat-tile anim d3"><div class="stat-accent" style="background:var(--blue);"></div><div class="stat-value">{{ b_cnt }}</div><div class="stat-label">Books</div></div>
+    <div class="stat-tile anim d4"><div class="stat-accent" style="background:var(--purple);"></div><div class="stat-value">{{ m_cnt }}</div><div class="stat-label">Members</div></div>
+    <div class="stat-tile anim d5"><div class="stat-accent" style="background:#e8a020;"></div><div class="stat-value">{{ pend_cnt }}</div><div class="stat-label">Pending</div></div>
+    <div class="stat-tile anim d6"><div class="stat-accent" style="background:var(--green);"></div><div class="stat-value">{{ act_cnt }}</div><div class="stat-label">Active</div></div>
+    <div class="stat-tile anim d7"><div class="stat-accent" style="background:var(--coral);"></div><div class="stat-value">{{ ov_cnt }}</div><div class="stat-label">Overdue</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+    <div class="card anim d2"><div class="card-header"><span>⏳ Pending Requests</span><a href="/librarian/requests" class="btn btn-outline btn-sm">View All</a></div>
+      {% if pending_reqs %}<table class="data-table"><thead><tr><th>Requester</th><th>Type</th><th>Book</th><th>Date</th><th>Action</th></tr></thead><tbody>
+      {% for r in pending_reqs %}<tr>
+        <td class="fw-600" style="font-size:13px;">{{ r.requester_name }}</td>
+        <td><span class="badge badge-{% if r.requester_type=='student' %}maroon{% else %}blue{% endif %}">{{ r.requester_type }}</span></td>
+        <td style="font-size:13px;">{{ r.title[:25] }}{% if r.title|length>25 %}…{% endif %}</td>
+        <td style="font-size:12px;color:var(--muted);">{{ r.request_date }}</td>
+        <td><a href="/librarian/requests" class="btn btn-green btn-sm">Review</a></td>
+      </tr>{% endfor %}</tbody></table>
+      {% else %}<div class="empty-state" style="padding:30px;"><div class="ei" style="font-size:2rem;">✅</div><div>No pending requests!</div></div>{% endif %}
+    </div>
+    <div class="card anim d3"><div class="card-header">⚡ Quick Actions</div><div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+      <a href="/librarian/requests" class="btn btn-primary">⏳ Review Requests</a>
+      <a href="/books/add" class="btn btn-tan">➕ Add Book</a>
+      <a href="/books" class="btn btn-outline">📖 All Books</a>
+      <a href="/members" class="btn btn-outline">👤 Library Members</a>
+      <a href="/members/add" class="btn btn-outline">➕ Add Member</a>
+      <a href="/librarian/requests?status=Approved" class="btn btn-outline">✅ Active Borrows</a>
+      <a href="/faculty/students" class="btn btn-outline">👥 Students</a>
+    </div></div>
+  </div>
+</div>{% endblock %}

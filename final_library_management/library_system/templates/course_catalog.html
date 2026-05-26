@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Course Catalog{% endblock %}{% block content %}
+<div class="anim">
+  <div class="flex justify-between items-center" style="margin-bottom:6px;">
+    <div><h2 class="section-title">📋 Course Catalog</h2><p class="section-sub" style="margin-bottom:0;">Enrol or drop courses.</p></div>
+    <a href="/student/courses" class="btn btn-outline">← My Courses</a>
+  </div>
+  <div class="card" style="margin-top:20px;">
+    <table class="data-table"><thead><tr><th>Code</th><th>Course</th><th>Credits</th><th>Department</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    {% for c in all_courses %}{% set enrolled=c.id in enrolled_ids %}<tr>
+      <td style="font-weight:700;color:var(--maroon);font-size:12px;">{{ c.code }}</td>
+      <td style="font-weight:500;">{{ c.name }}</td><td>{{ c.credits }}</td><td>{{ c.department or '—' }}</td>
+      <td><span class="badge badge-{% if enrolled %}maroon{% else %}muted{% endif %}">{{ 'Enrolled' if enrolled else 'Available' }}</span></td>
+      <td>{% if enrolled %}<form method="POST" action="/drop/{{ c.id }}" style="display:inline;"><button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Drop this course?')">Drop</button></form>
+        {% else %}<form method="POST" action="/enrol/{{ c.id }}" style="display:inline;"><button type="submit" class="btn btn-primary btn-sm">+ Enrol</button></form>{% endif %}
+      </td>
+    </tr>{% endfor %}</tbody></table>
+  </div>
+</div>{% endblock %}

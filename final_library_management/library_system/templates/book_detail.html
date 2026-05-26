@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% block title %}{{ book.title }}{% endblock %}{% block content %}
+<div class="anim" style="max-width:700px;">
+  <div class="flex items-center gap-12" style="margin-bottom:26px;"><a href="/books" class="btn btn-outline btn-sm">← Books</a><span class="badge badge-maroon">#{{ book.book_id }}</span></div>
+  <div class="flex items-center gap-16" style="margin-bottom:24px;"><span style="font-size:3rem;">📖</span>
+  <div><h2 style="font-size:1.75rem;line-height:1.2;">{{ book.title }}</h2><div class="text-muted">by <strong>{{ book.author }}</strong></div>
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+    {% if book.category %}<span class="badge badge-tan">{{ book.category }}</span>{% endif %}
+    {% if book.year %}<span class="badge badge-muted">{{ book.year }}</span>{% endif %}
+    {% if book.available==0 %}<span class="avail-pill avail-none">⬤ Not Available</span>
+    {% elif book.available<=1 %}<span class="avail-pill avail-low">⬤ {{ book.available }} Left</span>
+    {% else %}<span class="avail-pill avail-ok">⬤ {{ book.available }} Available</span>{% endif %}
+  </div></div></div>
+  <div class="card">
+    <div class="card-header">📋 Details</div>
+    {% for label,value in [("Book ID","#"~book.book_id),("Title",book.title),("Author",book.author),("Category",book.category or "—"),("ISBN",book.isbn or "—"),("Publisher",book.publisher or "—"),("Year",book.year or "—"),("Total Copies",book.quantity),("Available",book.available)] %}
+    <div class="detail-row"><div class="detail-label">{{ label }}</div><div class="detail-value">{{ value }}</div></div>{% endfor %}
+  </div>
+  <!-- Borrow / Librarian actions -->
+  <div class="flex gap-12" style="flex-wrap:wrap;">
+    {% if session.is_librarian %}
+      <a href="/books/edit/{{ book.book_id }}" class="btn btn-primary">✏️ Edit</a>
+      <a href="/books/delete/{{ book.book_id }}" class="btn btn-danger">🗑 Delete</a>
+    {% else %}
+      {% if existing %}
+        {% if existing.status == 'Pending' %}
+          <span class="btn btn-outline" style="cursor:default;">⏳ Request Pending</span>
+        {% elif existing.status == 'Approved' %}
+          <span class="btn btn-green" style="cursor:default;">✅ Currently Borrowed</span>
+        {% endif %}
+      {% elif book.available > 0 %}
+        <form method="POST" action="/borrow/request/{{ book.book_id }}">
+          <button type="submit" class="btn btn-primary">📬 Request to Borrow</button>
+        </form>
+      {% else %}
+        <span class="btn btn-outline" style="cursor:default;color:var(--muted);">❌ Not Available</span>
+      {% endif %}
+      <a href="/my-requests" class="btn btn-outline">📬 My Requests</a>
+    {% endif %}
+  </div>
+  {% if history and session.is_librarian %}<div class="card" style="margin-top:20px;"><div class="card-header">🕐 Borrow History</div>
+    <table class="data-table"><thead><tr><th>Requester</th><th>Date</th><th>Due</th><th>Status</th></tr></thead><tbody>
+    {% for h in history %}<tr><td class="fw-600">{{ h.name }}</td><td style="font-size:12px;color:var(--muted);">{{ h.request_date }}</td>
+    <td style="font-size:12px;color:var(--muted);">{{ h.due_date or '—' }}</td>
+    <td><span class="status-{{ h.status|lower }}">{{ h.status }}</span></td></tr>{% endfor %}
+    </tbody></table></div>{% endif %}
+</div>{% endblock %}

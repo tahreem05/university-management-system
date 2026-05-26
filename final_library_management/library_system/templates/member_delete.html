@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Remove Member{% endblock %}
+{% block content %}
+<div class="anim" style="max-width:520px;">
+  <div class="flex items-center gap-12" style="margin-bottom:26px;"><a href="/members" class="btn btn-outline btn-sm">← Back</a><h2 class="section-title" style="font-size:1.7rem;">🗑 Remove Member</h2></div>
+  <div class="card" style="margin-bottom:18px;"><div class="card-body">
+    <div class="flex items-center gap-16" style="margin-bottom:14px;"><span style="font-size:2.5rem;">👤</span>
+    <div><div style="font-family:'DM Serif Display',serif;font-size:1.2rem;">{{ member.name }}</div><div class="text-muted">{{ member.email }}</div></div></div>
+  </div></div>
+  <div class="confirm-box"><div style="font-size:1.05rem;font-weight:700;color:var(--coral);margin-bottom:8px;">⚠️ Remove this member?</div>
+  <p style="font-size:13.5px;color:var(--muted);line-height:1.7;">This permanently removes <strong>{{ member.name }}</strong> and their issue history. Cannot be undone.</p></div>
+  <div class="flex gap-12"><form method="POST"><button type="submit" class="btn btn-danger-solid">Yes, Remove</button></form><a href="/members" class="btn btn-outline">Cancel</a></div>
+</div>
+{% endblock %}
